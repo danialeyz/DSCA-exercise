@@ -161,7 +161,7 @@ function getWeakAreas() {
   const stats = loadStats();
   const sectionPerformance = {};
 
-  for (const section of 'ABCD') {
+  for (const section of 'ABCDE') {
     const sectionQs = QUESTIONS.filter(q => q.section === section);
     let correct = 0;
     let total = 0;
@@ -242,7 +242,7 @@ function refreshHome() {
   }
 
   // Section counts
-  for (const s of 'ABCD') {
+  for (const s of 'ABCDE') {
     const n = QUESTIONS.filter(q => q.section === s).length;
     const el = document.getElementById(`sec-${s}-count`);
     if (el) el.textContent = `${n} questions`;
