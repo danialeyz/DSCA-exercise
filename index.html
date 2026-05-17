@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#0a0e17">
+  <meta name="description" content="DSCA Quiz Trainer - Cyberpunk-themed exam preparation tool with spaced repetition, analytics, and offline support">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="DSCA Quiz">
+
+  <title>DSCA Quiz Trainer</title>
+
+  <!-- PWA Manifest -->
+  <link rel="manifest" href="manifest.json">
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎮</text></svg>">
+  <link rel="apple-touch-icon" href="icons/icon.svg">
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Styles -->
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <header>
+      <h1>// DSCA_QUIZ_TRAINER</h1>
+      <div class="sub">160 questions | May 2026 Exam | HW1-12 + Lectures + 2025 Paper</div>
+    </header>
+
+    <!-- Install Banner -->
+    <div id="install-banner" class="install-banner">
+      <span class="text">Install this app for offline access!</span>
+      <button class="btn-install" onclick="installPWA()">Install</button>
+      <button class="btn-secondary" style="padding: 8px 12px; font-size: 11px;" onclick="dismissInstallBanner()">Later</button>
+    </div>
+
+    <!-- HOME SCREEN -->
+    <div id="home" class="screen">
+      <!-- Streak Display -->
+      <div id="streak-display" class="streak-display hidden">
+        <span class="flame">🔥</span>
+        <span class="count">0</span>
+        <span class="text">day streak</span>
+      </div>
+
+      <!-- Quick Stats -->
+      <div id="quick-stats" class="stats-grid"></div>
+
+      <!-- Mode Selection -->
+      <div class="mode-grid">
+        <div class="mode-card" onclick="startQuickQuiz()">
+          <h3>Quick Quiz</h3>
+          <div class="desc">10 random questions from all sections. Perfect for daily practice.</div>
+          <span class="count">~10 min</span>
+        </div>
+
+        <div class="mode-card" onclick="startSmartReview()">
+          <h3>Smart Review</h3>
+          <div class="desc">AI-powered spaced repetition. Questions due for review based on your performance.</div>
+          <span class="count" id="due-count">0 due</span>
+        </div>
+
+        <div class="mode-card" onclick="showSectionPicker()">
+          <h3>Section Practice</h3>
+          <div class="desc">Drill a specific section (A, B, C, or D) end-to-end.</div>
+          <span class="count">Choose section</span>
+        </div>
+
+        <div class="mode-card" onclick="startTimedQuiz()">
+          <h3>Timed Practice</h3>
+          <div class="desc">90 seconds per question. Simulates real exam pressure.</div>
+          <span class="count">Exam mode</span>
+        </div>
+
+        <div class="mode-card" onclick="startFlashcards()">
+          <h3>Flashcard Mode</h3>
+          <div class="desc">Quick concept review with flip cards. Rate your confidence.</div>
+          <span class="count">20 cards</span>
+        </div>
+
+        <div class="mode-card" onclick="startFullMock()">
+          <h3>Full Mock Exam</h3>
+          <div class="desc">All 160 questions in order. Complete exam simulation.</div>
+          <span class="count">~2-3 hours</span>
+        </div>
+
+        <div class="mode-card" onclick="startMissedOnly()">
+          <h3>Re-drill Missed</h3>
+          <div class="desc">Only questions you've gotten wrong. Focus on weak spots.</div>
+          <span class="count" id="missed-count">0 missed</span>
+        </div>
+      </div>
+
+      <!-- Section Picker (hidden by default) -->
+      <div id="section-picker" class="hidden">
+        <h3 style="font-size: 14px; color: var(--cyber-text-muted); margin-bottom: 12px;">
+          > SELECT_SECTION
+        </h3>
+        <div class="section-grid">
+          <div class="section-card" onclick="startSectionQuiz('A')">
+            <div class="label">Section A</div>
+            <div class="name">Basic Circuits (gates, adders, ALU, FFs, IEEE 754)</div>
+            <div class="qcount" id="sec-A-count"></div>
+          </div>
+          <div class="section-card" onclick="startSectionQuiz('B')">
+            <div class="label">Section B</div>
+            <div class="name">Hack Computer (instructions, ALU, memory map)</div>
+            <div class="qcount" id="sec-B-count"></div>
+          </div>
+          <div class="section-card" onclick="startSectionQuiz('C')">
+            <div class="label">Section C</div>
+            <div class="name">Datapath (single/multi/pipeline, hazards)</div>
+            <div class="qcount" id="sec-C-count"></div>
+          </div>
+          <div class="section-card" onclick="startSectionQuiz('D')">
+            <div class="label">Section D</div>
+            <div class="name">Architecture (cache, VM, ABI, GPU/TPU)</div>
+            <div class="qcount" id="sec-D-count"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Weak Areas -->
+      <div id="weak-areas" class="weak-areas hidden"></div>
+
+      <!-- History -->
+      <div id="history-block" class="history-card hidden">
+        <h3>> RECENT_SESSIONS</h3>
+        <div id="history-list"></div>
+        <button class="btn-warn" style="margin-top: 12px" onclick="resetAll()">
+          Reset All Data
+        </button>
+      </div>
+    </div>
+
+    <!-- QUIZ SCREEN -->
+    <div id="quiz" class="screen hidden">
+      <div class="progress-bar">
+        <div>
+          <strong id="quiz-title">Quiz</strong>
+          <span id="quiz-meta" style="color: var(--cyber-text-muted); margin-left: 10px;"></span>
+        </div>
+        <button class="btn-warn" onclick="confirmAbandon()">Exit</button>
+      </div>
+      <div class="progress-fill">
+        <div class="filled" id="progress-fill" style="width: 0%"></div>
+      </div>
+      <div id="quiz-content"></div>
+    </div>
+
+    <!-- RESULTS SCREEN -->
+    <div id="results" class="screen hidden">
+      <div class="result-card" id="result-content"></div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+      <p>// DSCA_QUIZ_TRAINER v2.0</p>
+      <p>All data saved locally | Works offline | No tracking</p>
+      <p style="margin-top: 8px; font-size: 10px;">
+        Keyboard: 1-4 select | Enter submit | ←→ navigate | Space flip card
+      </p>
+    </footer>
+  </div>
+
+  <!-- Modal -->
+  <div id="modal-backdrop" class="modal-backdrop" onclick="if(event.target === this) closeModal();">
+    <div class="modal">
+      <h3 id="modal-title">Confirm</h3>
+      <p id="modal-message">Are you sure?</p>
+      <div class="modal-buttons">
+        <button class="btn-secondary" onclick="closeModal()">Cancel</button>
+        <button class="btn-primary" id="modal-confirm" onclick="confirmModal()">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Offline Indicator -->
+  <div id="offline-indicator" class="offline-indicator">
+    You're offline - App still works!
+  </div>
+
+  <!-- Scripts -->
+  <script src="questions.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
